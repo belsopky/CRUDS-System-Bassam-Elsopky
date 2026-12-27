@@ -51,6 +51,15 @@ submit.onclick = function()
            category:category.value.toLowerCase(),
        };
 
+       // Input validation
+       let isValid = true;
+       if (title.value.trim() === '') { isValid = false; alert('Title is required'); }
+       if (price.value.trim() === '') { isValid = false; alert('Price is required'); }
+       if (category.value.trim() === '') { isValid = false; alert('Category is required'); }
+       if (count.value < 1 || count.value > 150) { isValid = false; alert('Count must be between 1 and 150'); }
+       
+       if (!isValid) return;
+       
        if (title.value != '' 
        && price.value != '' 
        && category.value != '' 
