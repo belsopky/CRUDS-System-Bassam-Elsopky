@@ -1,4 +1,4 @@
-// CRUDS System - Enhanced with delete and persistence features
+// CRUDS System - Enhanced with error handling and edge cases
 
 // Element references
 let title = document.getElementById("title");
@@ -7,46 +7,67 @@ let category = document.getElementById("category");
 let submit = document.getElementById("submit");
 let output = document.getElementById("output");
 
-// Notes system (from previous PR, now enhanced)
-// Let me add item deletion functionality
+// Items array from localStorage
 let items = JSON.parse(localStorage.getItem('cru_items') || '[]');
 
-// Display items function
+// Display items with proper formatting
 function displayItems() {
     output.innerHTML = '';
+    if (items.length === 0) {
+        output.innerHTML = 'No items yet. Add an item above!';
+        output.style.color = '#666';
+        return;
+    }
     items.forEach((item, index) => {
+        const safeTitle = item.title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const itemDiv = document.createElement('div');
         itemDiv.className = 'item';
         itemDiv.innerHTML = `
-            <strong>${item.title}</strong> - $${item.price}
-            <button class="delete-item" data-index="${index}">Delete</button>
-            <br>
-            ${item.category ? 'Category: ' + item.category : ''}
+            <span style="font-weight: bold;">${safeTitle}</span> - $${parseFloat(item.price).toFixed(2)}
+            ${item.category ? ` | ${item.category}` : ''}
+            <button class="delete-item" data-index="${index}" style="margin-left: 0.5rem; color: red; cursor: pointer;">✕</button>
         `;
         output.appendChild(itemDiv);
     });
 }
 
-// Add item
+// Add item with validation
 function addItem(title, price, category) {
-    if (!title || !price) return false;
+    if (!title || title.trim().length === 0) {
+        output.innerHTML = '❌ Title cannot be empty';
+        output.style.color = 'red';
+        return false;
+    }
+    if (!price || isNaN(price) || parseFloat(price) <= 0) {
+        output.innerHTML = '❌ Price must be a positive number';
+        output.style.color = 'red';
+        return false;
+    }
+    
     items.push({
         title: title.trim(),
         price: parseFloat(price),
-        category: category || ''
+        category: category || 'Uncategorized'
     });
     localStorage.setItem('cru_items', JSON.stringify(items));
     displayItems();
+    output.innerHTML = '✅ Item added successfully!';
+    output.style.color = 'green';
+    document.getElementById("title").value = '';
+    document.getElementById("price").value = '';
+    document.getElementById("category").selectedIndex = 0;
     return true;
 }
 
 // Delete item
 output.addEventListener('click', function(e) {
-    if (e.target.classList.contains('delete-item')) {
-        const index = parseInt(e.target.dataset.index);
-        items.splice(index, 1);
-        localStorage.setItem('cru_items', JSON.stringify(items));
-        displayItems();
+    if (e.target.classList.contains('delete-item') || e.target.classList.contains('item')) {
+        const index = parseInt(e.target.dataset.index || e.target.parent.dataset.index);
+        if (!isNaN(index) && items[index]) {
+            items.splice(index, 1);
+            localStorage.setItem('cru_items', JSON.stringify(items));
+            displayItems();
+        }
     }
 });
 
@@ -58,16 +79,12 @@ submit.addEventListener('click', function(e) {
     const price = document.getElementById("price").value;
     const category = document.getElementById("category").value;
     
-    if (title && price) {
+    if (title && price && !isNaN(price) && parseFloat(price) > 0) {
         if (addItem(title, price, category)) {
-            output.innerHTML = '✅ Item added and saved to localStorage!';
-            output.style.color = 'green';
-            document.getElementById("title").value = '';
-            document.getElementById("price").value = '';
-            document.getElementById("category").selectedIndex = 0;
+            // Success handled inside addItem
         }
     } else {
-        output.innerHTML = '❌ Please fill in title and price';
+        output.innerHTML = '❌ Please fill in all fields correctly';
         output.style.color = 'red';
     }
 });
@@ -76,5 +93,5 @@ submit.addEventListener('click', function(e) {
 displayItems();
 
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('CRUDS System enhanced with delete and localStorage persistence');
+    console.log('CRUDS System enhanced with robust error handling');
 });
