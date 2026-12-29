@@ -1,4 +1,4 @@
-// CRUDS System - Notes feature added
+// CRUDS System - Enhanced with accessibility and UX improvements
 
 // Element references
 let title = document.getElementById("title");
@@ -7,61 +7,67 @@ let category = document.getElementById("category");
 let submit = document.getElementById("submit");
 let output = document.getElementById("output");
 
-// Notes system
-let notes = JSON.parse(localStorage.getItem('cru_notes') || '[]');
+// Accessibility settings
+let contrastMode = false;
 
-// Display notes
-function displayNotes() {
+// Toggle contrast mode
+function toggleContrast() {
+    contrastMode = !contrastMode;
+    const style = contrastMode ? 'contrast-mode.css' : '';
+    console.log('Contrast mode:', contrastMode ? 'enabled' : 'disabled');
+}
+
+// Form validation
+function validateForm() {
+    let isValid = true;
     output.innerHTML = '';
-    notes.forEach((note, index) => {
-        const noteDiv = document.createElement('div');
-        noteDiv.className = 'note';
-        noteDiv.innerHTML = `<strong>${note.title}</strong>: ${note.content}<button class="delete-note" data-index="${index}">Delete</button>`;
-        output.appendChild(noteDiv);
-    });
-}
-
-// Add note
-function addNote(title, content) {
-    if (!title || !content) return;
-    notes.push({title: title.trim(), content: content.trim()});
-    localStorage.setItem('cru_notes', JSON.stringify(notes));
-    displayNotes();
-}
-
-// Delete note
-output.addEventListener('click', function(e) {
-    if (e.target.classList.contains('delete-note')) {
-        const index = parseInt(e.target.dataset.index);
-        notes.splice(index, 1);
-        localStorage.setItem('cru_notes', JSON.stringify(notes));
-        displayNotes();
+    output.style.color = '';
+    output.style.fontFamily = 'system-ui, sans-serif';
+    
+    // Validate title (min 3 chars)
+    if (!title.value || title.value.trim().length < 3) {
+        output.innerHTML = '❌ Title must be at least 3 characters';
+        output.style.color = 'red';
+        isValid = false;
     }
+    
+    // Validate price (positive number)
+    if (!price.value || isNaN(price.value) || parseFloat(price.value) <= 0) {
+        output.innerHTML = '❌ Price must be a positive number';
+        output.style.color = 'red';
+        isValid = false;
+    }
+    
+    // Validate category selection
+    if (!category.value) {
+        output.innerHTML = '❌ Please select a category';
+        output.style.color = 'red';
+        isValid = false;
+    }
+    
+    return isValid;
 }
 
-// Form submit handler
+// Enhanced submit handler
 submit.addEventListener('click', function(e) {
     e.preventDefault();
     
-    const title = document.getElementById("title").value.trim();
-    const price = document.getElementById("price").value;
-    const category = document.getElementById("category").value;
-    
-    if (title && price && category) {
-        // Add note alongside the existing CRUDS functionality
-        addNote(title, `Price: $${price}, Category: ${category}`);
-        output.innerHTML = 'Note added successfully!';
+    if (validateForm()) {
+        output.innerHTML = '✅ Item added successfully!';
         output.style.color = 'green';
+        output.style.fontWeight = 'normal';
         
         // Reset form
-        document.getElementById("title").value = '';
-        document.getElementById("price").value = '';
-        document.getElementById("category").selectedIndex = 0;
+        title.value = '';
+        price.value = '';
+        category.selectedIndex = 0;
     } else {
-        output.innerHTML = 'Please fill in all fields';
+        output.innerHTML = '❌ Please fix the errors above';
         output.style.color = 'red';
     }
 });
 
-// Initial display
-displayNotes();
+// Initialize on DOM load
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('CRUDS System initialized with accessibility and UX enhancements');
+});

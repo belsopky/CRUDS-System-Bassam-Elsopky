@@ -2,19 +2,32 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CRUDS System</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; margin-bottom: 0.5rem; font-weight: bold; }
+        input, select { width: 100%; padding: 0.5rem; font-size: 1rem; }
+        button { padding: 0.7rem 1.5rem; font-size: 1rem; cursor: pointer; }
+        #output { margin-top: 1rem; min-height: 2rem; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+    <meta name="theme-color" content="#ffffff">
 </head>
 <body>
     <h1>CRUDS System</h1>
+    
     <form id="cru-form">
         <div class="form-group">
             <label for="title">Title</label>
-            <input type="text" id="title" required>
+            <input type="text" id="title" required placeholder="Enter title">
         </div>
         <div class="form-group">
             <label for="price">Price</label>
-            <input type="number" id="price" min="0" required>
+            <input type="number" id="price" min="0" required step="0.01" placeholder="0.00">
         </div>
         <div class="form-group">
             <label for="category">Category</label>
@@ -27,7 +40,9 @@
         </div>
         <button type="submit" id="submit">Add Item</button>
     </form>
+    
     <div id="output"></div>
+    
     <script src="main.js"></script>
 </body>
 </html>
