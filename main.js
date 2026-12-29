@@ -1,4 +1,4 @@
-// CRUDS System - Enhanced with accessibility and UX improvements
+// CRUDS System - Enhanced with delete and persistence features
 
 // Element references
 let title = document.getElementById("title");
@@ -7,67 +7,74 @@ let category = document.getElementById("category");
 let submit = document.getElementById("submit");
 let output = document.getElementById("output");
 
-// Accessibility settings
-let contrastMode = false;
+// Notes system (from previous PR, now enhanced)
+// Let me add item deletion functionality
+let items = JSON.parse(localStorage.getItem('cru_items') || '[]');
 
-// Toggle contrast mode
-function toggleContrast() {
-    contrastMode = !contrastMode;
-    const style = contrastMode ? 'contrast-mode.css' : '';
-    console.log('Contrast mode:', contrastMode ? 'enabled' : 'disabled');
-}
-
-// Form validation
-function validateForm() {
-    let isValid = true;
+// Display items function
+function displayItems() {
     output.innerHTML = '';
-    output.style.color = '';
-    output.style.fontFamily = 'system-ui, sans-serif';
-    
-    // Validate title (min 3 chars)
-    if (!title.value || title.value.trim().length < 3) {
-        output.innerHTML = '❌ Title must be at least 3 characters';
-        output.style.color = 'red';
-        isValid = false;
-    }
-    
-    // Validate price (positive number)
-    if (!price.value || isNaN(price.value) || parseFloat(price.value) <= 0) {
-        output.innerHTML = '❌ Price must be a positive number';
-        output.style.color = 'red';
-        isValid = false;
-    }
-    
-    // Validate category selection
-    if (!category.value) {
-        output.innerHTML = '❌ Please select a category';
-        output.style.color = 'red';
-        isValid = false;
-    }
-    
-    return isValid;
+    items.forEach((item, index) => {
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'item';
+        itemDiv.innerHTML = `
+            <strong>${item.title}</strong> - $${item.price}
+            <button class="delete-item" data-index="${index}">Delete</button>
+            <br>
+            ${item.category ? 'Category: ' + item.category : ''}
+        `;
+        output.appendChild(itemDiv);
+    });
 }
 
-// Enhanced submit handler
+// Add item
+function addItem(title, price, category) {
+    if (!title || !price) return false;
+    items.push({
+        title: title.trim(),
+        price: parseFloat(price),
+        category: category || ''
+    });
+    localStorage.setItem('cru_items', JSON.stringify(items));
+    displayItems();
+    return true;
+}
+
+// Delete item
+output.addEventListener('click', function(e) {
+    if (e.target.classList.contains('delete-item')) {
+        const index = parseInt(e.target.dataset.index);
+        items.splice(index, 1);
+        localStorage.setItem('cru_items', JSON.stringify(items));
+        displayItems();
+    }
+});
+
+// Form submit handler
 submit.addEventListener('click', function(e) {
     e.preventDefault();
     
-    if (validateForm()) {
-        output.innerHTML = '✅ Item added successfully!';
-        output.style.color = 'green';
-        output.style.fontWeight = 'normal';
-        
-        // Reset form
-        title.value = '';
-        price.value = '';
-        category.selectedIndex = 0;
+    const title = document.getElementById("title").value.trim();
+    const price = document.getElementById("price").value;
+    const category = document.getElementById("category").value;
+    
+    if (title && price) {
+        if (addItem(title, price, category)) {
+            output.innerHTML = '✅ Item added and saved to localStorage!';
+            output.style.color = 'green';
+            document.getElementById("title").value = '';
+            document.getElementById("price").value = '';
+            document.getElementById("category").selectedIndex = 0;
+        }
     } else {
-        output.innerHTML = '❌ Please fix the errors above';
+        output.innerHTML = '❌ Please fill in title and price';
         output.style.color = 'red';
     }
 });
 
-// Initialize on DOM load
+// Initialize on load
+displayItems();
+
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('CRUDS System initialized with accessibility and UX enhancements');
+    console.log('CRUDS System enhanced with delete and localStorage persistence');
 });
